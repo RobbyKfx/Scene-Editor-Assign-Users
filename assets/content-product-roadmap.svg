@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <circle cx="960" cy="-40" r="170" fill="#c9f3e3"/>
+  <rect x="1200" y="-40" width="440" height="250" rx="36" fill="#f9dbe1"/>
+  <circle cx="960" cy="300" r="210" fill="#5fd9b3"/>
+  <rect x="925" y="250" width="70" height="120" rx="14" transform="rotate(14 960 310)" fill="#2f9f86"/>
+  <path d="M750 900 V760 a210 210 0 0 1 420 0 V900 Z" fill="#c9f3e3"/>
+  <rect x="1200" y="240" width="440" height="590" rx="36" fill="#e02a45"/>
+  <rect x="1240" y="285" width="330" height="500" rx="22" fill="#ee6076"/>
+  <rect x="1200" y="860" width="440" height="80" rx="36" fill="#f9dbe1"/>
+  <text x="96" y="470" font-family="Lato, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif" font-size="84" font-weight="700" fill="#2b2b2b">Product roadmap</text>
+  <text x="96" y="560" font-family="Lato, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif" font-size="44" fill="#4a4a4a">Q1 2024</text>
+</svg>

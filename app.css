@@ -1,134 +1,740 @@
-/* app.css - layout styles for the starter page.
+/* app.css - styles for the Scene Editor prototype ("assign speakers to a scene").
    DS tokens only (var(--ds-*)); no raw colors, spacing or font sizes.
-   Class names start with "app-" so they never collide with the DS ("ds-"). */
+   Class names start with "app-" so they never collide with the DS ("ds-").
+   Everything here is prototype-only: the DS has no layout, panel, card, slider or popover. */
 
 :root {
-  /* 4 x 64px = 256px, built from a token so no raw value is needed */
-  --app-sidebar-width: calc(var(--ds-space-16) * 4);
-  --app-content-max-width: calc(var(--ds-space-16) * 12);
+  /* Sizes built from tokens so no raw value is needed (space-16 = 64px) */
+  --app-panel-width: calc(var(--ds-space-16) * 5.5);
+  --app-stage-max-width: calc(var(--ds-space-16) * 17);
+  --app-popover-width: calc(var(--ds-space-16) * 5.5);
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--ds-background);
+  background: var(--ds-tone-8);
   color: var(--ds-tone-1);
+  font-family: var(--ds-font-family);
   font-size: var(--ds-font-size-4);
   line-height: var(--ds-line-height-20);
 }
 
-/* ===== Page layout: header on top, sidebar left, main right ===== */
-.app {
+[hidden] {
+  display: none !important;
+}
+
+/* ===== Page layout: header on top, settings panel left, stage preview right ===== */
+.app-editor {
   display: grid;
-  grid-template-columns: var(--app-sidebar-width) 1fr;
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    "header header"
-    "sidebar main";
-  min-height: 100vh;
+  grid-template-columns: var(--app-panel-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
 }
 
-.app-header {
-  grid-area: header;
+.app-editor-header {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: var(--ds-space-4);
-  padding: var(--ds-space-3) var(--ds-space-6);
-  border-bottom: 1px solid var(--ds-tone-5);
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-6) var(--ds-space-3) var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-tone-6);
 }
 
-.app-product {
-  font-size: var(--ds-font-size-6);
-  font-weight: var(--ds-font-weight-bold);
-  line-height: var(--ds-line-height-24);
-}
-
-.app-header-spacer {
-  flex: 1;
-}
-
-.app-sidebar {
-  grid-area: sidebar;
-  padding: var(--ds-space-4) var(--ds-space-3);
-  border-right: 1px solid var(--ds-tone-5);
-}
-
-.app-main {
-  grid-area: main;
-  padding: var(--ds-space-8);
-}
-
-.app-content {
-  max-width: var(--app-content-max-width);
-}
-
-/* ===== Sidebar navigation ===== */
-.app-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-1);
-}
-
-.app-nav-item {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-2) var(--ds-space-3);
-  border-radius: var(--ds-roundness-1);
-  color: var(--ds-tone-2);
-  font-weight: var(--ds-font-weight-bold);
-  text-decoration: none;
-  transition: background var(--ds-duration-base);
-}
-
-.app-nav-item:hover {
-  background: var(--ds-tone-6);
-}
-
-.app-nav-item:focus-visible {
-  outline: var(--ds-space-0-5) solid var(--ds-primary);
-  outline-offset: var(--ds-space-0-5);
-}
-
-.app-nav-item[aria-current="page"] {
-  background: var(--ds-primary-tint-10);
-  color: var(--ds-primary);
-}
-
-/* ===== Main content ===== */
-.app-page-title {
-  margin: 0 0 var(--ds-space-6);
-  font-size: var(--ds-font-size-6);
-  font-weight: var(--ds-font-weight-bold);
-  line-height: var(--ds-line-height-24);
-}
-
-/* The DS has no card component, so this is prototype-only (DS candidate: Card). */
-.app-card {
-  padding: var(--ds-space-6);
-  background: var(--ds-paper);
-  border: 1px solid var(--ds-tone-5);
-  border-radius: var(--ds-roundness-2);
-}
-
-.app-card-title {
-  margin: 0 0 var(--ds-space-1);
+.app-editor-title {
+  margin: 0;
   font-size: var(--ds-font-size-5);
   font-weight: var(--ds-font-weight-bold);
   line-height: var(--ds-line-height-24);
 }
 
-.app-card-text {
-  margin: 0 0 var(--ds-space-6);
-  color: var(--ds-tone-2);
+.app-editor-header-spacer {
+  flex: 1;
 }
 
-.app-actions {
+/* ===== Settings panel ===== */
+.app-panel {
   display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-8);
+  border-right: 1px solid var(--ds-tone-6);
+  overflow-y: auto;
+}
+
+.app-panel-section {
+  display: flex;
+  flex-direction: column;
   gap: var(--ds-space-2);
 }
 
-/* Text inside the modal body */
-.app-modal-text {
+.app-panel-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.app-panel-title {
   margin: 0;
+  font-size: var(--ds-font-size-3);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-line-height-18);
+}
+
+.app-panel-count {
+  font-size: var(--ds-font-size-2);
+  line-height: var(--ds-line-height-16);
+  color: var(--ds-tone-2);
+}
+
+.app-panel-help {
+  margin: 0;
+  font-size: var(--ds-font-size-2);
+  line-height: var(--ds-line-height-16);
+  color: var(--ds-tone-2);
+}
+
+/* ===== Prototype-only: view option cards (DS candidate: Card / Toggle button) ===== */
+.app-view-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-space-2);
+}
+
+.app-view-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-1-5);
+  padding: var(--ds-space-1-5) var(--ds-space-1-5) var(--ds-space-2);
+  border: 1px solid var(--ds-tone-6);
+  border-radius: var(--ds-roundness-1);
+  color: var(--ds-tone-2);
+  font-size: var(--ds-font-size-3);
+  line-height: var(--ds-line-height-18);
+  cursor: pointer;
+  transition: border-color var(--ds-duration-base);
+}
+
+.app-view-option:hover {
+  border-color: var(--ds-tone-4);
+}
+
+.app-view-option:has(.app-view-option-input:checked) {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 1px var(--ds-primary);
+  color: var(--ds-tone-1);
+}
+
+.app-view-option:has(.app-view-option-input:focus-visible) {
+  outline: var(--ds-space-0-5) solid var(--ds-primary-brighter);
+  outline-offset: var(--ds-space-0-5);
+}
+
+/* The real radio: covers the card, invisible, keeps native keyboard behavior */
+.app-view-option-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.app-view-thumb {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-1);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.app-view-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--ds-roundness-tiny);
+  background: var(--ds-tone-5);
+  color: var(--ds-tone-2);
+}
+
+.app-view-block-speaker {
+  background: var(--ds-tone-6);
+}
+
+.app-view-block ds-icon svg {
+  width: var(--ds-space-3);
+  height: var(--ds-space-3);
+}
+
+.app-view-thumb-speaker-only {
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: 1fr 1fr;
+}
+.app-view-thumb-speaker-only .app-view-block { grid-column: span 2; }
+.app-view-thumb-speaker-only .app-view-block:nth-child(n + 4) { grid-column: span 3; }
+
+.app-view-thumb-side-by-side {
+  grid-template-columns: 1fr 2.4fr;
+}
+
+.app-view-thumb-floating .app-view-block-speaker {
+  position: absolute;
+  right: var(--ds-space-1);
+  bottom: var(--ds-space-1);
+  width: var(--ds-space-5);
+  height: var(--ds-space-5);
+  box-shadow: 0 0 0 1px var(--ds-tone-8);
+}
+
+.app-view-thumb-gallery {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: 1fr 3fr;
+}
+.app-view-thumb-gallery .app-view-block:last-child { grid-column: 1 / -1; }
+
+/* ===== Prototype-only: slider (DS candidate: Slider) ===== */
+.app-slider {
+  /* 0..1, set by app.js; the fill ends under the middle of the thumb */
+  --app-slider-ratio: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: var(--ds-space-4);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-slider::-webkit-slider-runnable-track {
+  height: var(--ds-space-1);
+  border-radius: var(--ds-roundness-1);
+  background: linear-gradient(to right,
+    var(--ds-primary) calc(var(--ds-space-1-5) + var(--app-slider-ratio) * (100% - var(--ds-space-3))),
+    var(--ds-tone-5) calc(var(--ds-space-1-5) + var(--app-slider-ratio) * (100% - var(--ds-space-3))));
+}
+.app-slider::-moz-range-track {
+  height: var(--ds-space-1);
+  border-radius: var(--ds-roundness-1);
+  background: linear-gradient(to right,
+    var(--ds-primary) calc(var(--ds-space-1-5) + var(--app-slider-ratio) * (100% - var(--ds-space-3))),
+    var(--ds-tone-5) calc(var(--ds-space-1-5) + var(--app-slider-ratio) * (100% - var(--ds-space-3))));
+}
+
+.app-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--ds-space-3);
+  height: var(--ds-space-3);
+  margin-top: calc(var(--ds-space-1) * -1);
+  border: none;
+  border-radius: 50%;
+  background: var(--ds-w-100);
+  box-shadow: 0 0 0 1px var(--ds-b-30);
+}
+.app-slider::-moz-range-thumb {
+  width: var(--ds-space-3);
+  height: var(--ds-space-3);
+  border: none;
+  border-radius: 50%;
+  background: var(--ds-w-100);
+  box-shadow: 0 0 0 1px var(--ds-b-30);
+}
+
+.app-slider:focus-visible {
+  outline: none;
+}
+.app-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 var(--ds-space-0-5) var(--ds-primary-brighter);
+}
+.app-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 var(--ds-space-0-5) var(--ds-primary-brighter);
+}
+
+.app-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--ds-font-size-2);
+  line-height: var(--ds-line-height-16);
+  color: var(--ds-tone-2);
+}
+
+/* Each tick is as wide as the thumb, so its number sits under the thumb's stop */
+.app-slider-tick {
+  width: var(--ds-space-3);
+  text-align: center;
+}
+.app-slider-tick[aria-current="true"] {
+  color: var(--ds-tone-1);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+/* ===== Prototype-only: field rows (Audio, Content, Stage background) ===== */
+.app-field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  height: var(--ds-space-8);
+  padding-right: var(--ds-space-1);
+  border: 1px solid var(--ds-tone-5);
+  border-radius: var(--ds-roundness-1);
+  overflow: hidden;
+}
+
+.app-field-row-leading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: var(--ds-space-10);
+  background: var(--ds-tone-6);
+  color: var(--ds-tone-2);
+}
+
+.app-field-row-thumb {
+  align-self: stretch;
+  width: var(--ds-space-10);
+  object-fit: cover;
+}
+
+.app-field-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ds-font-size-3);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.app-field-row-label-placeholder {
+  font-weight: var(--ds-font-weight-regular);
+  color: var(--ds-tone-2);
+}
+
+/* ===== Prototype-only: speaker list in the panel (NEW for speaker assignment) ===== */
+.app-speaker-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-speaker-row {
+  display: flex;
+  align-items: center;
+  height: var(--ds-space-8);
+  padding-right: var(--ds-space-1);
+  border: 1px solid var(--ds-tone-5);
+  border-radius: var(--ds-roundness-1);
+  transition: border-color var(--ds-duration-base), background var(--ds-duration-base);
+}
+
+.app-speaker-row:hover,
+.app-speaker-row.app-linked {
+  border-color: var(--ds-tone-3);
+  background: var(--ds-tone-7);
+}
+
+.app-speaker-row.app-active {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 1px var(--ds-primary);
+}
+
+.app-speaker-index {
+  flex-shrink: 0;
+  width: var(--ds-space-7);
+  text-align: center;
+  font-size: var(--ds-font-size-2);
+  color: var(--ds-tone-2);
+}
+
+/* The row's main button: opens the assign popover */
+.app-speaker-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--ds-space-1) 0 0;
+  border: none;
+  background: none;
+  color: var(--ds-tone-1);
+  font-family: var(--ds-font-family);
+  font-size: var(--ds-font-size-3);
+  font-weight: var(--ds-font-weight-bold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-speaker-main:focus-visible {
+  outline: var(--ds-space-0-5) solid var(--ds-primary-brighter);
+  outline-offset: var(--ds-space-0-25);
+  border-radius: var(--ds-roundness-tiny);
+}
+
+.app-speaker-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Empty slot: placeholder avatar + "Assign speaker" */
+.app-speaker-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-space-6);
+  height: var(--ds-space-6);
+  border: 1px dashed var(--ds-tone-4);
+  border-radius: 50%;
+  color: var(--ds-tone-3);
+}
+
+.app-speaker-main-empty {
+  color: var(--ds-tone-2);
+  font-weight: var(--ds-font-weight-regular);
+}
+
+.app-speaker-row:hover .app-speaker-main-empty,
+.app-speaker-row.app-linked .app-speaker-main-empty,
+.app-speaker-row.app-active .app-speaker-main-empty {
+  color: var(--ds-tone-1);
+}
+
+.app-speaker-main-trailing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-space-6);
+  color: var(--ds-tone-2);
+}
+
+/* ===== Stage preview ===== */
+.app-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  padding: var(--ds-space-6) var(--ds-space-8);
+  overflow: auto;
+}
+
+.app-stage-title {
+  margin: 0;
+  font-size: var(--ds-font-size-4);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-line-height-20);
+}
+
+.app-stage {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--app-stage-max-width);
+  aspect-ratio: 16 / 9;
+  padding: var(--ds-space-10);
+  border: 1px solid var(--ds-tone-6);
+  border-radius: var(--ds-roundness-2);
+  background: var(--ds-tone-8) center / cover no-repeat;
+}
+
+.app-stage[data-bg="on"] {
+  border-color: transparent;
+  background-image: url("assets/stage-bg-room-default.svg");
+}
+
+.app-stage-speakers,
+.app-stage-content {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* -- Content (slide) -- */
+.app-stage-content {
+  position: relative;
+  border-radius: var(--ds-roundness-2);
+  overflow: hidden;
+  background: var(--ds-w-100);
+}
+
+.app-stage-content-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.app-stage-pager {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ds-space-2);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1) var(--ds-space-1-5);
+  border-radius: var(--ds-roundness-1);
+  background: var(--ds-protection);
+  color: var(--ds-w-100);
+  font-size: var(--ds-font-size-2);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-line-height-16);
+}
+
+/* -- Layout: Speaker only (grid; columns and rows set by app.js) -- */
+.app-stage[data-layout="speaker-only"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.app-stage[data-layout="speaker-only"] .app-stage-speakers {
+  display: grid;
+  gap: var(--ds-space-2);
+  grid-template-columns: repeat(var(--app-cols, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--app-rows, 1), minmax(0, 1fr));
+}
+/* 3 speakers: two stacked on the left, one tall on the right (as in the product) */
+.app-stage[data-layout="speaker-only"][data-count="3"] .app-stage-speakers {
+  grid-auto-flow: column;
+}
+.app-stage[data-layout="speaker-only"][data-count="3"] .app-slot:nth-child(3) {
+  grid-row: span 2;
+}
+
+/* -- Layout: Side by side (speakers column + content) -- */
+.app-stage[data-layout="side-by-side"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 3.6fr);
+}
+.app-stage[data-layout="side-by-side"] .app-stage-speakers {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-space-2);
+}
+.app-stage[data-layout="side-by-side"] .app-slot {
+  flex: 0 0 calc((100% - var(--ds-space-2) * 2) / 3);
+}
+
+/* -- Layout: Floating (content fills, one speaker floats over it) -- */
+.app-stage[data-layout="floating"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.app-stage[data-layout="floating"] .app-stage-speakers {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--ds-space-10) + var(--ds-space-4));
+  bottom: calc(var(--ds-space-10) + var(--ds-space-4));
+  display: grid;
+  width: 22%;
+  aspect-ratio: 4 / 3;
+}
+.app-stage[data-layout="floating"] .app-slot {
+  box-shadow: var(--ds-shadow-floating);
+}
+
+/* -- Layout: Gallery view (speakers row on top, content below) -- */
+.app-stage[data-layout="gallery"] {
+  grid-template: minmax(0, 1fr) minmax(0, 4fr) / minmax(0, 1fr);
+}
+.app-stage[data-layout="gallery"] .app-stage-speakers {
+  display: flex;
+  justify-content: center;
+  gap: var(--ds-space-2);
+}
+.app-stage[data-layout="gallery"] .app-slot {
+  flex: 0 1 auto;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+/* -- Layout: Content only -- */
+.app-stage[data-layout="content-only"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* ===== Prototype-only: speaker slot on the stage (NEW for speaker assignment) ===== */
+.app-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ds-roundness-2);
+  background: var(--ds-paper);
+  cursor: pointer;
+  transition: border-color var(--ds-duration-base);
+}
+
+.app-slot:hover,
+.app-slot.app-linked {
+  border-color: var(--ds-tone-3);
+}
+
+.app-slot.app-active {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 1px var(--ds-primary);
+}
+
+.app-slot-number {
+  position: absolute;
+  top: var(--ds-space-2);
+  left: var(--ds-space-2);
+  min-width: var(--ds-space-3);
+}
+
+.app-slot-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--ds-space-2);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.app-slot-placeholder {
+  margin-bottom: var(--ds-space-1);
+  color: var(--ds-tone-3);
+}
+
+.app-slot-name {
+  max-width: 100%;
+  margin-top: var(--ds-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ds-font-size-4);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-line-height-20);
+}
+
+.app-slot-role {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ds-font-size-2);
+  line-height: var(--ds-line-height-16);
+  color: var(--ds-tone-2);
+}
+
+/* Change / Remove: shown on hover, keyboard focus, and while the popover is open */
+.app-slot-actions {
+  position: absolute;
+  top: var(--ds-space-1-5);
+  right: var(--ds-space-1-5);
+  display: flex;
+  gap: var(--ds-space-1);
+  opacity: 0;
+  transition: opacity var(--ds-duration-base);
+}
+
+.app-slot:hover .app-slot-actions,
+.app-slot:focus-within .app-slot-actions,
+.app-slot.app-linked .app-slot-actions,
+.app-slot.app-active .app-slot-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .app-slot-actions { opacity: 1; }
+}
+
+/* Small slots (gallery row): keep only what fits */
+.app-stage[data-density="compact"] .app-slot-placeholder,
+.app-stage[data-density="compact"] .app-slot-role {
+  display: none;
+}
+.app-stage[data-density="compact"] .app-slot-body {
+  gap: 0;
+  padding: var(--ds-space-1);
+}
+.app-stage[data-density="compact"] .app-slot-name {
+  font-size: var(--ds-font-size-2);
+  line-height: var(--ds-line-height-16);
+}
+.app-stage[data-density="compact"] .app-slot-number {
+  top: var(--ds-space-1);
+  left: var(--ds-space-1);
+}
+.app-stage[data-density="compact"] .app-slot-actions {
+  top: var(--ds-space-1);
+  right: var(--ds-space-1);
+}
+
+/* ===== Prototype-only: assign popover (DS candidate: Popover) =====
+   A floating shell; the search itself is the DS Autocomplete. */
+.app-assign-popover {
+  position: fixed;
+  z-index: var(--ds-z-dropdown);
+  box-sizing: border-box;
+  width: var(--app-popover-width);
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-roundness-2);
+  background: var(--ds-elevated);
+  box-shadow: var(--ds-shadow-menu);
+}
+
+.app-assign-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-2);
+}
+
+.app-assign-popover-title {
+  margin: 0;
+  font-size: var(--ds-font-size-4);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: var(--ds-line-height-20);
+}
+
+/* Person option: name over email, next to the initials */
+.app-person-text {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+.app-person-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Speaker 2" marker on a person who is already in this scene */
+.app-person-slot {
+  flex-shrink: 0;
+}
+
+.app-assign-empty-icon {
+  color: var(--ds-tone-3);
+}
+
+.app-assign-empty-note {
+  font-size: var(--ds-font-size-3);
+  font-weight: var(--ds-font-weight-regular);
+  line-height: var(--ds-line-height-18);
   color: var(--ds-tone-2);
 }
